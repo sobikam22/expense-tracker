@@ -5,16 +5,24 @@ const list = document.getElementById('list');
 const form = document.getElementById('form');
 const text = document.getElementById('text');
 const amount = document.getElementById('amount');
+const category = document.getElementById('category');
 
 let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
 
+// Add Transaction
 function addTransaction(e) {
     e.preventDefault();
+
+    if (text.value.trim() === '' || amount.value === '' || category.value === '') {
+        alert('Please fill all fields');
+        return;
+    }
 
     const transaction = {
         id: Date.now(),
         text: text.value,
-        amount: +amount.value
+        amount: +amount.value,
+        category: category.value
     };
 
     transactions.push(transaction);
@@ -24,8 +32,10 @@ function addTransaction(e) {
 
     text.value = '';
     amount.value = '';
+    category.value = '';
 }
 
+// Add transaction to DOM
 function addTransactionDOM(transaction) {
     const sign = transaction.amount < 0 ? '-' : '+';
     const item = document.createElement('li');
@@ -33,13 +43,15 @@ function addTransactionDOM(transaction) {
     item.classList.add(transaction.amount < 0 ? 'minus' : 'plus');
 
     item.innerHTML = `
-        ${transaction.text}
+        <span>${transaction.text} (${transaction.category})</span>
         <span>${sign}₹${Math.abs(transaction.amount)}</span>
+        <button class="delete-btn" onclick="removeTransaction(${transaction.id})">×</button>
     `;
 
     list.appendChild(item);
 }
 
+// Update balance, income, expense
 function updateValues() {
     const amounts = transactions.map(t => t.amount);
 
@@ -58,10 +70,19 @@ function updateValues() {
     moneyMinus.innerText = `₹${expense}`;
 }
 
+// Remove transaction
+function removeTransaction(id) {
+    transactions = transactions.filter(t => t.id !== id);
+    updateLocalStorage();
+    init();
+}
+
+// Local Storage
 function updateLocalStorage() {
     localStorage.setItem('transactions', JSON.stringify(transactions));
 }
 
+// Initialize App
 function init() {
     list.innerHTML = '';
     transactions.forEach(addTransactionDOM);
